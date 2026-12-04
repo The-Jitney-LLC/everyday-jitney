@@ -29,3 +29,53 @@ jobs:
           path: public
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  notify-bing:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Submit the storefront homepage to Bing
+        env:
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [[ -n "$BEFORE_SHA" ]] && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null \
+            && git diff --quiet "$BEFORE_SHA" HEAD -- public/; then
+            echo "No storefront files changed."
+            exit 0
+          fi
+
+          if [[ -z "$BING_WEBMASTER_API_KEY" ]]; then
+            echo "::warning::Set BING_WEBMASTER_API_KEY to enable automatic Bing submissions."
+            exit 0
+          fi
+
+          node --input-type=module <<'JS'
+          const homepage = 'https://www.everydayjitney.com/';
+          const endpoint = new URL('https://ssl.bing.com/webmaster/api.svc/json/SubmitUrl');
+          endpoint.searchParams.set('apikey', process.env.BING_WEBMASTER_API_KEY);
+
+          try {
+            const response = await fetch(endpoint, {
+              method: 'POST',
+              redirect: 'error',
+              headers: { 'Content-Type': 'application/json; charset=utf-8' },
+              body: JSON.stringify({ siteUrl: homepage, url: homepage }),
+              signal: AbortSignal.timeout(20000)
+            });
+            if (!response.ok) {
+              console.error(`Bing submission failed with HTTP ${response.status}.`);
+              process.exitCode = 1;
+            } else {
+              console.log(`Bing accepted the submission for ${homepage}`);
+            }
+          } catch {
+            console.error('The Bing submission request could not be completed.');
+            process.exitCode = 1;
+          }
+          JS
