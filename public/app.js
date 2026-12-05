@@ -286,7 +286,7 @@
   }
 
   function liveFetchDepartments() {
-    return sf("{ collections(first: 30, sortKey: TITLE) { nodes { handle title products(first:1){ nodes { id } } } } }")
+    return sf("{ collections(first: 100, sortKey: TITLE) { nodes { handle title products(first:1){ nodes { id } } } } }")
       .then(function (d) {
         return d.collections.nodes
           .filter(function (c) { return c.products.nodes.length && c.handle !== "frontpage" && c.handle !== "all"; })
@@ -496,7 +496,7 @@
   function renderRoutes() {
     var priority = ["health-beauty", "home-kitchen", "phone-accessories", "bags-accessories"];
     var ordered = state.depts.slice().sort(function(a,b){ var x=priority.indexOf(a.handle),y=priority.indexOf(b.handle);return (x<0?99:x)-(y<0?99:y); });
-    var all = [{ handle: "", title: "All products" }, { handle: "__christmas", title: "Christmas Specials" }].concat(ordered);
+    var all = [{ handle: "", title: "All products" }].concat(ordered);
     $("#routes").innerHTML = all.map(function (d) {
       return '<button class="route" type="button" data-collection="' + esc(d.handle) + '" aria-pressed="' + (d.handle === state.collection && !state.query) + '"><span class="pip" aria-hidden="true"></span>' + esc(d.title) + "</button>";
     }).join("");
