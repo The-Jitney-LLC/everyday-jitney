@@ -34,5 +34,5 @@ window.EJ_CONFIG = {
   freeShippingThreshold: 0,
 
   // Contact shown in the footer
-  supportEmail: "thejitney4u@gmail.com",
+  supportEmail: "contact@thejitney.net",
 };
