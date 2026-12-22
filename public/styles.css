@@ -242,6 +242,10 @@ a { color: var(--navy); }
 .footer-links a:hover { text-decoration: underline; }
 .footer-contact { display: flex; flex-direction: column; gap: 6px; color: var(--slate); }
 .footer-contact span:last-child { color: var(--ink); font-weight: 600; }
+.footer-shop { padding-block: 8px 24px; color: var(--slate); }
+.footer-shop ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.footer-shop a { color: var(--ink); text-decoration: none; }
+.footer-shop a:hover { text-decoration: underline; }
 .footer-base { padding-block: 16px 24px; border-top: 1px solid var(--line); color: var(--slate); font-size: .85rem; }
 
 /* ---------- Overlays ---------- */
